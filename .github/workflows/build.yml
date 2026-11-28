@@ -29,11 +29,21 @@ jobs:
       - name: Build with Gradle
         env:
           GRADLE_OPTS: "-Xmx3G -XX:+UseG1GC"
-        run: gradle build --stacktrace
+        run: |
+          SETTINGS_FILE=$(find . -maxdepth 3 \( -name "settings.gradle" -o -name "settings.gradle.kts" \) | head -n 1)
+          if [ -z "$SETTINGS_FILE" ]; then
+            echo "ERROR: File settings.gradle tidak ditemukan di repository ini."
+            ls -la
+            exit 1
+          fi
+          PROJECT_DIR=$(dirname "$SETTINGS_FILE")
+          echo "Membangun proyek di folder: $PROJECT_DIR"
+          cd "$PROJECT_DIR"
+          gradle build --stacktrace
 
       - name: Upload Mod JAR
         uses: actions/upload-artifact@v4
         with:
           name: HyperClient-Fabric-1.21
-          path: build/libs/*.jar
+          path: "**/build/libs/*.jar"
           
