@@ -27,7 +27,9 @@ jobs:
           gradle-version: '8.8'
 
       - name: Build with Gradle
-        run: gradle build
+        env:
+          GRADLE_OPTS: "-Xmx3G -XX:+UseG1GC"
+        run: gradle build --stacktrace
 
       - name: Upload Mod JAR
         uses: actions/upload-artifact@v4
