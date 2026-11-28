@@ -1,10 +1,10 @@
 
-name: Build Minecraft Mod
+name: Build HyperClient
 
 on:
-  workflow_dispatch:
   push:
-    branches: [ main ]
+    branches: [main, master]
+  workflow_dispatch:
 
 jobs:
   build:
@@ -20,18 +20,22 @@ jobs:
           distribution: temurin
           java-version: '21'
 
+      - name: Extract Minecraft Project
+        run: |
+          mkdir -p project
+          unzip -o HyperClient-Fabric-1.21.zip -d project
+          ls -la project
+
       - name: Setup Gradle
         uses: gradle/actions/setup-gradle@v4
 
-      - name: Check Gradle Files
-        run: ls -la
-
-      - name: Build Mod
-        run: gradle build --stacktrace
+      - name: Build Fabric Mod
+        run: gradle -p project build --stacktrace
 
       - name: Upload JAR
         uses: actions/upload-artifact@v4
         with:
-          name: Minecraft-Mod
-          path: build/libs/*.jar
+          name: HyperClient-Fabric-JAR
+          path: project/build/libs/*.jar
+          if-no-files-found: error
           
